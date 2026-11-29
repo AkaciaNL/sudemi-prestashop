@@ -481,3 +481,5 @@ $_MODULE['<{sudemi}prestashop>sudemi_428c47a7256f6ca3ef9c5f16cf3006c4'] = 'En at
 $_MODULE['<{sudemi}prestashop>sudemi_88f8a9f1ad144bd6d1a20a2bb2492cf3'] = 'En attente : contestation de paiement par carte ouverte (rétrofacturation)';
 $_MODULE['<{sudemi}prestashop>sudemi_e9f248bf09626334df9e31b71b08c4a1'] = 'En attente : demande d\'annulation ouverte';
 $_MODULE['<{sudemi}prestashop>sudemi_a701ec545dd62356b9327059734d9320'] = 'En attente : demande de retour ouverte';
+$_MODULE['<{sudemi}prestashop>sudemi_d02c5803f18a44f338f900d0083f9d2a'] = 'Prix pour les acheteurs sudemi : %s';
+$_MODULE['<{sudemi}prestashop>sudemi_b22f933cb8963028a4276645c15f6ebe'] = 'Ajouté au prix de l\'article quand un acheteur sur sudemi saisit ce texte, hors taxes comme le prix du produit (par exemple 20.00 pour un nom à imprimer). La caisse de votre propre boutique ne le facture pas : PrestaShop n\'a pas de prix pour un champ de personnalisation. Vide ou 0 : gratuit.';

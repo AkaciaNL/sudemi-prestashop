@@ -44,7 +44,7 @@ $upgrade = (string) file_get_contents( __DIR__ . '/../upgrade/upgrade-1.4.9.php'
 check( 'the 1.4.9 upgrade asks for a full sync (descriptions are sent again)',
 	false !== strpos( $upgrade, 'function upgrade_module_1_4_9(' ) && false !== strpos( $upgrade, 'SudemiSync::request();' ) );
 $changelog = (string) file_get_contents( __DIR__ . '/../CHANGELOG.md' );
-check( 'CHANGELOG.md starts with 1.4.9', 1 === preg_match( '/^# Changelog\s+## 1\.4\.9\n/', $changelog ) );
+check( 'CHANGELOG.md has 1.4.9', 1 === preg_match( '/\n## 1\.4\.9\n/', $changelog ) );
 
 if ( $failures > 0 ) {
 	echo "\n", $failures, " check(s) failed\n";

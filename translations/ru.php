@@ -481,3 +481,5 @@ $_MODULE['<{sudemi}prestashop>sudemi_428c47a7256f6ca3ef9c5f16cf3006c4'] = 'За�
 $_MODULE['<{sudemi}prestashop>sudemi_88f8a9f1ad144bd6d1a20a2bb2492cf3'] = 'Задержана: открыт спор по карте (чарджбэк)';
 $_MODULE['<{sudemi}prestashop>sudemi_e9f248bf09626334df9e31b71b08c4a1'] = 'Задержана: открыт запрос на отмену';
 $_MODULE['<{sudemi}prestashop>sudemi_a701ec545dd62356b9327059734d9320'] = 'Задержана: открыт запрос на возврат';
+$_MODULE['<{sudemi}prestashop>sudemi_d02c5803f18a44f338f900d0083f9d2a'] = 'Цена для покупателей sudemi: %s';
+$_MODULE['<{sudemi}prestashop>sudemi_b22f933cb8963028a4276645c15f6ebe'] = 'Добавляется к цене товара, когда покупатель на sudemi вводит этот текст, без налога, как цена товара (например, 20.00 за имя для печати). Касса вашего магазина её не берёт: в PrestaShop у поля персонализации нет цены. Пусто или 0: бесплатно.';

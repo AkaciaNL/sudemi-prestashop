@@ -235,6 +235,8 @@ class SudemiSync
         self::saveState($state);
         // The per-product returns setting's table (1.4.4), also before a back-office page ran setup.
         SudemiWithdrawal::installReturnableTable();
+        // The "Price for sudemi buyers" table (1.4.10), likewise.
+        SudemiCustomizationPrice::installTable();
         self::pushShop();
         self::pushCategories();
 
@@ -797,6 +799,7 @@ class SudemiSync
         }
         $groups = self::attributeGroups($languageId, $rows);
         $fields = self::customizationFields($product, $languageId);
+        $fieldPrices = self::fieldPrices($productId, $fields);
         $link = Context::getContext()->link;
         // Photos the shop assigned to each combination (the ones its storefront shows for it).
         $combinationImages = $product->getCombinationImages($languageId);
@@ -811,9 +814,7 @@ class SudemiSync
             $item['externalId'] = self::externalId($productId, $paid);
             $item['itemGroupId'] = (string) $productId;
             $item['variantAttributes'] = $variant;
-            $item['title'] = $base['title'] . ' - ' . implode(', ', array_map(function ($a) {
-                return $a['value'];
-            }, $variant));
+            $item = array_merge($item, self::variantTitles($base, $variant));
             $item['sku'] = ((string) $first['reference']) !== '' ? (string) $first['reference'] : $base['sku'];
             $gtin = ((string) $first['ean13']) !== '' ? (string) $first['ean13'] : (((string) $first['upc']) !== '' ? (string) $first['upc'] : null);
             // A combination is a different item from its siblings: never inherit the product's barcode.
@@ -845,7 +846,7 @@ class SudemiSync
             $item['specs'] = array_merge(array_map(function ($a) {
                 return ['name' => $a['name'], 'values' => [$a['value']]];
             }, $variant), $base['specs']);
-            $item['personalisation'] = SudemiVariants::personalisation($fields, $attributes, $groups);
+            $item['personalisation'] = SudemiVariants::personalisation($fields, $attributes, $groups, $fieldPrices);
             if ($item['personalisation'] === null) {
                 // More required texts than sudemi can ask: not sellable here (see SudemiVariants).
                 SudemiIssues::add($item['externalId'], SudemiIssues::TOO_MANY_REQUIRED_TEXTS, 'error', 'customization', 'Not listed: more than ' . SudemiVariants::MAX_FIELDS . ' required texts for the buyer to type.');
@@ -869,6 +870,65 @@ class SudemiSync
         }
 
         return $listings;
+    }
+
+    /**
+     * A combination's title and its product's name (parentTitle, R5b): the title is the product's
+     * name with the combination's option values ("T-shirt - XL, Red, Cotton"), the parentTitle the
+     * product's name alone. Pure.
+     *
+     * @param array $base the product's payload (productPayload)
+     * @param array $variant [{name, value}] of the combination (SudemiVariants::attributes)
+     *
+     * @return array ['title' => ..., 'parentTitle' => ...]
+     */
+    public static function variantTitles(array $base, array $variant)
+    {
+        $parent = isset($base['parentTitle']) ? (string) $base['parentTitle'] : (string) $base['title'];
+
+        return [
+            'title' => $parent . ' - ' . implode(', ', array_map(function ($a) {
+                return $a['value'];
+            }, $variant)),
+            'parentTitle' => $parent,
+        ];
+    }
+
+    /**
+     * The "Price for sudemi buyers" of the product's text fields (1.4.10), as sudemi takes them:
+     * id_customization_field => minor units with tax, the way the product itself is priced for
+     * sudemi (Product::getPriceStatic with tax). Empty when the product has no priced text field.
+     */
+    private static function fieldPrices($productId, array $fields)
+    {
+        $texts = array_filter($fields, function ($f) {
+            return (int) $f['type'] === SudemiVariants::FIELD_TEXT;
+        });
+        if (empty($texts)) {
+            return [];
+        }
+        $prices = SudemiCustomizationPrice::forProduct($productId);
+        if (empty($prices)) {
+            return [];
+        }
+
+        return SudemiCustomizationPrice::minorPrices($prices, self::taxRate($productId), function ($price) {
+            return self::minor($price);
+        });
+    }
+
+    /**
+     * The product's tax rate in percent as Product::getPriceStatic($id, true) applies it for the
+     * sudemi price: none when the shop has taxes switched off, else the product's tax rule for
+     * the context's country (the shop's default country outside a cart).
+     */
+    private static function taxRate($productId)
+    {
+        if (Tax::excludeTaxeOption()) {
+            return 0.0;
+        }
+
+        return (float) Tax::getProductTaxRate((int) $productId);
     }
 
     /**
@@ -1044,6 +1104,9 @@ class SudemiSync
             'gtin' => ((string) $product->ean13) !== '' ? (string) $product->ean13 : (((string) $product->upc) !== '' ? (string) $product->upc : null),
             'mpn' => (string) $product->mpn,
             'title' => (string) $product->name,
+            // 1.4.10 (R5b): the shop's own name of the product; a combination keeps it while its
+            // title gets the options ("T-shirt - XL, Red"). See variantTitles().
+            'parentTitle' => (string) $product->name,
             'description' => self::productDescription($product->description_short, $product->description),
             'url' => $link->getProductLink($product),
             'priceMinor' => self::minor(Product::getPriceStatic($productId, true)),
@@ -1054,7 +1117,7 @@ class SudemiSync
             'itemGroupId' => null,
             'variantAttributes' => [],
             // A text the buyer types: the product's text customization fields (SudemiVariants).
-            'personalisation' => SudemiVariants::personalisation($fields, [], []),
+            'personalisation' => SudemiVariants::personalisation($fields, [], [], self::fieldPrices($productId, $fields)),
             // The smallest quantity the shop sells in one order (PrestaShop's minimum quantity).
             'minQuantity' => max(1, (int) $product->minimal_quantity),
             'weightGrams' => SudemiShippingRules::toGrams((float) $product->weight, Configuration::get('PS_WEIGHT_UNIT')),

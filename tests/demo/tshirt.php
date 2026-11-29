@@ -1,24 +1,33 @@
 <?php
 /**
- * The sudemi demo T-shirt: one product with 100 combinations and a name the buyer types.
+ * The sudemi demo T-shirt: one product with 50 combinations and a name the buyer may type.
  *
  *   Size           S, M, L, XL, XXL                         (same price)
  *   Colour         White +0, Black +2, Red +3, Navy +4, Green +5
  *   Material       Lycra +0, Cotton +10.00
- *   Name to print  No +0, Yes +20.00
- *   Base price     19.95 (no tax rule, so the price is what the buyer pays), so White / Lycra /
- *                  No is 19.95 and Green / Cotton / Yes is 54.95.
+ *   Base price     19.95 (no tax rule, so the price is what the buyer pays), so White / Lycra is
+ *                  19.95 and Green / Cotton is 34.95.
+ *   Name to print  a text customization field, optional, +20.00 for sudemi buyers
  *
- * The name is a text customization field "Name to print"; PrestaShop has no price for a
- * customization, so the +20.00 is the "Name to print: Yes" combinations' price impact, and the
- * sudemi module asks for the text on those combinations only (same name as the field).
+ * PrestaShop has no price for a customization: the +20.00 is the sudemi module's own "Price for
+ * sudemi buyers" of the field (1.4.10, the module's sudemi_customization_price table, shown on
+ * the product page's Options tab and kept when the product is saved). sudemi shows it to the
+ * buyer as a separate extra and adds it to the item's price when a name is typed; the order
+ * line in the shop is booked at that price with the name as its customization. With a module
+ * older than 1.4.10 (no such table) the field is free and a warning goes to stderr.
+ *
+ * Until module 1.4.10 the demo modelled the price as a 4th attribute group "Name to print: No /
+ * Yes" (+20.00 on Yes, 100 combinations). Run on a shop built that way, this script takes that
+ * group off the product: the "No" combinations keep their ids (and their sudemi listings) without
+ * it, the "Yes" ones are deleted, and the group is deleted once no product uses it any more.
  *
  * Idempotent: run it again and it finds the product by its reference and puts every combination
  * back to these prices (stock is set only on combinations it creates).
  *
  * Run inside the PrestaShop container (PS_ROOT defaults to /var/www/html):
  *   php tshirt.php ["<name>"] ["<reference>"] [<stock>]
- * Prints JSON: product id, combination count, and combination ids keyed "S|White|Lycra|No".
+ * Prints JSON: product id, the field's id and price, combination count, and combination ids
+ * keyed "S|White|Lycra".
  *
  * Not part of the module (tests/ is left out of the release zip).
  *
@@ -40,11 +49,11 @@ $lang = (int) Configuration::get('PS_LANG_DEFAULT');
 $languages = Language::getLanguages(false);
 $attributeClass = class_exists('ProductAttribute') ? 'ProductAttribute' : 'Attribute';
 $base = 19.95;
+$namePrice = 20.00;
 $axes = [
     'Size' => ['S' => 0, 'M' => 0, 'L' => 0, 'XL' => 0, 'XXL' => 0],
     'Colour' => ['White' => 0, 'Black' => 2, 'Red' => 3, 'Navy' => 4, 'Green' => 5],
     'Material' => ['Lycra' => 0, 'Cotton' => 10],
-    'Name to print' => ['No' => 0, 'Yes' => 20],
 ];
 $colours = ['White' => '#ffffff', 'Black' => '#000000', 'Red' => '#c0392b', 'Navy' => '#1f2a44', 'Green' => '#2e8b57'];
 
@@ -58,12 +67,18 @@ function sudemi_demo_ml($text, $languages)
     return $out;
 }
 
+/** The demo's attribute group "sudemi <name>", or 0. */
+function sudemi_demo_group($groupName, $lang)
+{
+    return (int) Db::getInstance()->getValue('SELECT ag.id_attribute_group FROM ' . _DB_PREFIX_ . 'attribute_group ag JOIN '
+        . _DB_PREFIX_ . 'attribute_group_lang agl ON agl.id_attribute_group = ag.id_attribute_group AND agl.id_lang = ' . (int) $lang
+        . " WHERE agl.name = '" . pSQL('sudemi ' . $groupName) . "'");
+}
+
 // The attribute groups and their values, found by name or created.
 $ids = [];
 foreach ($axes as $groupName => $values) {
-    $gid = (int) Db::getInstance()->getValue('SELECT ag.id_attribute_group FROM ' . _DB_PREFIX_ . 'attribute_group ag JOIN '
-        . _DB_PREFIX_ . 'attribute_group_lang agl ON agl.id_attribute_group = ag.id_attribute_group AND agl.id_lang = ' . $lang
-        . " WHERE agl.name = '" . pSQL('sudemi ' . $groupName) . "'");
+    $gid = sudemi_demo_group($groupName, $lang);
     if (!$gid) {
         $g = new AttributeGroup();
         $g->name = sudemi_demo_ml('sudemi ' . $groupName, $languages);
@@ -87,10 +102,23 @@ foreach ($axes as $groupName => $values) {
             $a->add();
             $aid = (int) $a->id;
         }
-        // "No" first: the module asks for the name on the other value only.
         Db::getInstance()->update('attribute', ['position' => $position], 'id_attribute = ' . $aid);
         $ids[$groupName][$value] = $aid;
         ++$position;
+    }
+}
+
+// The old demo's "Name to print: No / Yes" group (until module 1.4.10), if it is still there:
+// its values and its first one ("No").
+$oldGroup = sudemi_demo_group('Name to print', $lang);
+$oldValues = [];
+$oldFirst = 0;
+if ($oldGroup) {
+    $rows = Db::getInstance()->executeS('SELECT id_attribute FROM ' . _DB_PREFIX_ . 'attribute WHERE id_attribute_group = ' . $oldGroup
+        . ' ORDER BY position ASC, id_attribute ASC');
+    foreach (is_array($rows) ? $rows : [] as $row) {
+        $oldValues[(int) $row['id_attribute']] = true;
+        $oldFirst = $oldFirst ?: (int) $row['id_attribute'];
     }
 }
 
@@ -99,7 +127,7 @@ $pid = (int) Db::getInstance()->getValue('SELECT id_product FROM ' . _DB_PREFIX_
 $product = new Product($pid ?: null);
 $product->name = sudemi_demo_ml($name, $languages);
 $product->link_rewrite = sudemi_demo_ml(Tools::str2url($name), $languages);
-$product->description_short = sudemi_demo_ml('Sports T-shirt in five sizes and five colours, in Lycra or cotton. With "Name to print: Yes" we print the name you type (for example your football club) on the back.', $languages);
+$product->description_short = sudemi_demo_ml('Sports T-shirt in five sizes and five colours, in Lycra or cotton. For 20.00 more we print the name you type (for example your football club) on the back.', $languages);
 $product->reference = $reference;
 $product->price = $base;
 $product->id_tax_rules_group = 0;
@@ -117,7 +145,7 @@ $pid ? $product->update() : $product->add();
 $pid = (int) $product->id;
 $product->addToCategories([(int) $product->id_category_default]);
 
-// The text customization field "Name to print" (the same name as the attribute group).
+// The text customization field "Name to print", optional.
 $fid = (int) Db::getInstance()->getValue('SELECT cf.id_customization_field FROM ' . _DB_PREFIX_ . 'customization_field cf JOIN '
     . _DB_PREFIX_ . 'customization_field_lang cfl ON cfl.id_customization_field = cf.id_customization_field AND cfl.id_lang = ' . $lang
     . ' WHERE cf.id_product = ' . $pid . " AND cf.type = 1 AND cfl.name = 'Name to print'" . (property_exists('CustomizationField', 'is_deleted') ? ' AND cf.is_deleted = 0' : ''));
@@ -129,10 +157,24 @@ if (!$fid) {
     $field->name = sudemi_demo_ml('Name to print', $languages);
     $field->add();
     $fid = (int) $field->id;
+} else {
+    Db::getInstance()->update('customization_field', ['required' => 0], 'id_customization_field = ' . $fid);
 }
 
-// Existing combinations by their choice.
-$existing = [];
+// +20.00 for sudemi buyers: the module's "Price for sudemi buyers" (1.4.10), without tax like the
+// product's price (the product has no tax rule, so it is what the buyer pays).
+$fieldPrice = null;
+$priceTable = _DB_PREFIX_ . 'sudemi_customization_price';
+if ((string) Db::getInstance()->getValue("SELECT table_name FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = '" . pSQL($priceTable) . "'") !== '') {
+    Db::getInstance()->execute('REPLACE INTO `' . $priceTable . '` (id_customization_field, id_product, price, date_modified)'
+        . ' VALUES (' . $fid . ', ' . $pid . ", '" . number_format($namePrice, 6, '.', '') . "', NOW())");
+    $fieldPrice = $namePrice;
+} else {
+    fwrite(STDERR, "The sudemi module has no sudemi_customization_price table (older than 1.4.10): the name to print is free on sudemi.\n");
+}
+
+// Existing combinations by their choice. A combination of the old demo with "Name to print: No"
+// loses that value and stays (same id, same sudemi listing); one with "Yes" goes.
 $keyOf = [];
 foreach ($ids as $groupName => $values) {
     foreach ($values as $value => $aid) {
@@ -143,15 +185,26 @@ $byCombination = [];
 foreach ($product->getAttributeCombinations($lang) as $row) {
     $byCombination[(int) $row['id_product_attribute']][] = (int) $row['id_attribute'];
 }
+$existing = [];
 foreach ($byCombination as $paid => $attributeIds) {
     $parts = [];
+    $old = 0;
     foreach ($attributeIds as $aid) {
         if (isset($keyOf[$aid])) {
             $parts[$keyOf[$aid][0]] = $keyOf[$aid][1];
+        } elseif (isset($oldValues[$aid])) {
+            $old = $aid;
         }
     }
-    $key = isset($parts['Size'], $parts['Colour'], $parts['Material'], $parts['Name to print'])
-        ? implode('|', [$parts['Size'], $parts['Colour'], $parts['Material'], $parts['Name to print']]) : 'other-' . $paid;
+    if ($old) {
+        if ($old !== $oldFirst) {
+            (new Combination($paid))->delete(); // "Name to print: Yes": the name is a priced field now
+            continue;
+        }
+        Db::getInstance()->delete('product_attribute_combination', 'id_product_attribute = ' . (int) $paid . ' AND id_attribute = ' . (int) $old);
+    }
+    $key = isset($parts['Size'], $parts['Colour'], $parts['Material'])
+        ? implode('|', [$parts['Size'], $parts['Colour'], $parts['Material']]) : 'other-' . $paid;
     if (isset($existing[$key])) {
         (new Combination($paid))->delete();
         continue;
@@ -164,27 +217,25 @@ $first = true;
 foreach ($axes['Size'] as $size => $p1) {
     foreach ($axes['Colour'] as $colour => $p2) {
         foreach ($axes['Material'] as $material => $p3) {
-            foreach ($axes['Name to print'] as $named => $p4) {
-                $key = "$size|$colour|$material|$named";
-                $paid = isset($existing[$key]) ? $existing[$key] : 0;
-                unset($existing[$key]);
-                $combination = new Combination($paid ?: null);
-                $combination->id_product = $pid;
-                $combination->price = $p1 + $p2 + $p3 + $p4;
-                $combination->weight = 0;
-                $combination->minimal_quantity = 1;
-                $combination->default_on = $first ? 1 : null;
-                $combination->reference = $reference . '-' . strtoupper($size . '-' . $colour . '-' . $material . '-' . ($named === 'Yes' ? 'NAME' : 'PLAIN'));
-                if ($paid) {
-                    $combination->update();
-                } else {
-                    $combination->add();
-                    $combination->setAttributes([$ids['Size'][$size], $ids['Colour'][$colour], $ids['Material'][$material], $ids['Name to print'][$named]]);
-                    StockAvailable::setQuantity($pid, (int) $combination->id, $stock);
-                }
-                $out[$key] = (int) $combination->id;
-                $first = false;
+            $key = "$size|$colour|$material";
+            $paid = isset($existing[$key]) ? $existing[$key] : 0;
+            unset($existing[$key]);
+            $combination = new Combination($paid ?: null);
+            $combination->id_product = $pid;
+            $combination->price = $p1 + $p2 + $p3;
+            $combination->weight = 0;
+            $combination->minimal_quantity = 1;
+            $combination->default_on = $first ? 1 : null;
+            $combination->reference = $reference . '-' . strtoupper($size . '-' . $colour . '-' . $material);
+            if ($paid) {
+                $combination->update();
+            } else {
+                $combination->add();
+                $combination->setAttributes([$ids['Size'][$size], $ids['Colour'][$colour], $ids['Material'][$material]]);
+                StockAvailable::setQuantity($pid, (int) $combination->id, $stock);
             }
+            $out[$key] = (int) $combination->id;
+            $first = false;
         }
     }
 }
@@ -193,4 +244,10 @@ foreach ($existing as $paid) {
 }
 Product::updateDefaultAttribute($pid);
 
-echo json_encode(['product' => $pid, 'field' => $fid, 'count' => count($out), 'combinations' => $out]);
+// The old "Name to print" group goes once no product uses it any more.
+if ($oldGroup && !Db::getInstance()->getValue('SELECT 1 FROM ' . _DB_PREFIX_ . 'product_attribute_combination pac JOIN ' . _DB_PREFIX_
+    . 'attribute a ON a.id_attribute = pac.id_attribute WHERE a.id_attribute_group = ' . $oldGroup)) {
+    (new AttributeGroup($oldGroup))->delete();
+}
+
+echo json_encode(['product' => $pid, 'field' => $fid, 'fieldPrice' => $fieldPrice, 'count' => count($out), 'combinations' => $out]);

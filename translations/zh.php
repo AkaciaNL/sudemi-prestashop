@@ -481,3 +481,5 @@ $_MODULE['<{sudemi}prestashop>sudemi_428c47a7256f6ca3ef9c5f16cf3006c4'] = '暂�
 $_MODULE['<{sudemi}prestashop>sudemi_88f8a9f1ad144bd6d1a20a2bb2492cf3'] = '暂缓：银行卡争议未结（拒付）';
 $_MODULE['<{sudemi}prestashop>sudemi_e9f248bf09626334df9e31b71b08c4a1'] = '暂缓：取消申请未处理';
 $_MODULE['<{sudemi}prestashop>sudemi_a701ec545dd62356b9327059734d9320'] = '暂缓：退货申请未处理';
+$_MODULE['<{sudemi}prestashop>sudemi_d02c5803f18a44f338f900d0083f9d2a'] = 'sudemi 买家价格：%s';
+$_MODULE['<{sudemi}prestashop>sudemi_b22f933cb8963028a4276645c15f6ebe'] = '当 sudemi 上的买家输入此文字时加到商品价格上，与商品价格一样不含税（例如印名字收 20.00）。您自己商店的结账不收此费用：PrestaShop 的定制字段没有价格。留空或 0：免费。';

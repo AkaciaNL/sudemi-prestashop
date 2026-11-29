@@ -481,3 +481,5 @@ $_MODULE['<{sudemi}prestashop>sudemi_428c47a7256f6ca3ef9c5f16cf3006c4'] = 'Bekle
 $_MODULE['<{sudemi}prestashop>sudemi_88f8a9f1ad144bd6d1a20a2bb2492cf3'] = 'Bekletiliyor: açık kart itirazı (chargeback)';
 $_MODULE['<{sudemi}prestashop>sudemi_e9f248bf09626334df9e31b71b08c4a1'] = 'Bekletiliyor: açık iptal talebi';
 $_MODULE['<{sudemi}prestashop>sudemi_a701ec545dd62356b9327059734d9320'] = 'Bekletiliyor: açık iade talebi';
+$_MODULE['<{sudemi}prestashop>sudemi_d02c5803f18a44f338f900d0083f9d2a'] = 'sudemi alıcıları için fiyat: %s';
+$_MODULE['<{sudemi}prestashop>sudemi_b22f933cb8963028a4276645c15f6ebe'] = 'sudemi\'deki bir alıcı bu metni yazdığında ürünün fiyatına eklenir, ürün fiyatı gibi vergisiz (örneğin baskı için bir isim için 20.00). Kendi ödeme sayfanız bunu almaz: PrestaShop\'ta kişiselleştirme alanının fiyatı yoktur. Boş veya 0: ücretsiz.';

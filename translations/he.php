@@ -481,3 +481,5 @@ $_MODULE['<{sudemi}prestashop>sudemi_428c47a7256f6ca3ef9c5f16cf3006c4'] = 'מע�
 $_MODULE['<{sudemi}prestashop>sudemi_88f8a9f1ad144bd6d1a20a2bb2492cf3'] = 'מעוכב: מחלוקת כרטיס פתוחה (צ\'רג\'בק)';
 $_MODULE['<{sudemi}prestashop>sudemi_e9f248bf09626334df9e31b71b08c4a1'] = 'מעוכב: בקשת ביטול פתוחה';
 $_MODULE['<{sudemi}prestashop>sudemi_a701ec545dd62356b9327059734d9320'] = 'מעוכב: בקשת החזרה פתוחה';
+$_MODULE['<{sudemi}prestashop>sudemi_d02c5803f18a44f338f900d0083f9d2a'] = 'מחיר לקוני sudemi: %s';
+$_MODULE['<{sudemi}prestashop>sudemi_b22f933cb8963028a4276645c15f6ebe'] = 'מתווסף למחיר הפריט כשקונה ב-sudemi מקליד את הטקסט, ללא מס כמו מחיר המוצר (למשל 20.00 על שם להדפסה). הקופה של החנות שלכם אינה גובה אותו: ל-PrestaShop אין מחיר לשדה התאמה אישית. ריק או 0: חינם.';

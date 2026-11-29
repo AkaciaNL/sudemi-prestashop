@@ -481,3 +481,5 @@ $_MODULE['<{sudemi}prestashop>sudemi_428c47a7256f6ca3ef9c5f16cf3006c4'] = 'Reten
 $_MODULE['<{sudemi}prestashop>sudemi_88f8a9f1ad144bd6d1a20a2bb2492cf3'] = 'Retenida: disputa de tarjeta abierta (contracargo)';
 $_MODULE['<{sudemi}prestashop>sudemi_e9f248bf09626334df9e31b71b08c4a1'] = 'Retenida: solicitud de cancelación abierta';
 $_MODULE['<{sudemi}prestashop>sudemi_a701ec545dd62356b9327059734d9320'] = 'Retenida: solicitud de devolución abierta';
+$_MODULE['<{sudemi}prestashop>sudemi_d02c5803f18a44f338f900d0083f9d2a'] = 'Precio para compradores de sudemi: %s';
+$_MODULE['<{sudemi}prestashop>sudemi_b22f933cb8963028a4276645c15f6ebe'] = 'Se suma al precio del artículo cuando un comprador en sudemi escribe este texto, sin impuestos como el precio del producto (por ejemplo 20.00 por un nombre para imprimir). La caja de su propia tienda no lo cobra: PrestaShop no tiene precio para un campo de personalización. Vacío o 0: gratis.';

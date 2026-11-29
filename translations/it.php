@@ -481,3 +481,5 @@ $_MODULE['<{sudemi}prestashop>sudemi_428c47a7256f6ca3ef9c5f16cf3006c4'] = 'In so
 $_MODULE['<{sudemi}prestashop>sudemi_88f8a9f1ad144bd6d1a20a2bb2492cf3'] = 'In sospeso: contestazione della carta aperta (chargeback)';
 $_MODULE['<{sudemi}prestashop>sudemi_e9f248bf09626334df9e31b71b08c4a1'] = 'In sospeso: richiesta di annullamento aperta';
 $_MODULE['<{sudemi}prestashop>sudemi_a701ec545dd62356b9327059734d9320'] = 'In sospeso: richiesta di reso aperta';
+$_MODULE['<{sudemi}prestashop>sudemi_d02c5803f18a44f338f900d0083f9d2a'] = 'Prezzo per gli acquirenti sudemi: %s';
+$_MODULE['<{sudemi}prestashop>sudemi_b22f933cb8963028a4276645c15f6ebe'] = 'Si aggiunge al prezzo dell\'articolo quando un acquirente su sudemi scrive questo testo, senza tasse come il prezzo del prodotto (ad esempio 20.00 per un nome da stampare). La cassa del tuo negozio non lo addebita: PrestaShop non ha un prezzo per un campo di personalizzazione. Vuoto o 0: gratuito.';

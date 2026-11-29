@@ -1,6 +1,22 @@
 # Changelog
 
-## 1.4.9
+## 1.4.10
+
+- **A price for the text a buyer types.** PrestaShop has no price on a customization field, so
+  the product page now has a **Price for sudemi buyers** under Options for every text
+  customization field (for example 20.00 for a name to print). Enter it without tax, like the
+  product's price; sudemi adds the product's tax and shows buyers the extra separately. A buyer
+  on sudemi who types the text pays it on top of the item, and the order in your shop is booked
+  at what the buyer paid, with the text on the order line as a customization. Your own checkout
+  does not charge it. Empty or 0 keeps the text free, as before. The texts are in all twelve
+  languages.
+- **The product's own name is sent too.** Every product now also carries its name as you gave it
+  in your shop. For a combination that is the product's name without the size or colour (the
+  listing's title still has them), so sudemi can always show the product under your name.
+- A shop that charges for a text with a "Name to print: No / Yes" attribute group keeps working
+  as before.
+- After the update the module asks for one full catalogue sync, so every product is sent again
+  with its name. Nothing to do.
 
 - **Product descriptions keep their paragraphs, lists and headings.** The module sends the
   product's description as the rich-text editor's HTML instead of as text with every tag removed,

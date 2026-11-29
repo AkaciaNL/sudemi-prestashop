@@ -481,3 +481,5 @@ $_MODULE['<{sudemi}prestashop>sudemi_428c47a7256f6ca3ef9c5f16cf3006c4'] = 'Vastg
 $_MODULE['<{sudemi}prestashop>sudemi_88f8a9f1ad144bd6d1a20a2bb2492cf3'] = 'Vastgehouden: openstaande kaartbetwisting (chargeback)';
 $_MODULE['<{sudemi}prestashop>sudemi_e9f248bf09626334df9e31b71b08c4a1'] = 'Vastgehouden: openstaand annuleringsverzoek';
 $_MODULE['<{sudemi}prestashop>sudemi_a701ec545dd62356b9327059734d9320'] = 'Vastgehouden: openstaand retourverzoek';
+$_MODULE['<{sudemi}prestashop>sudemi_d02c5803f18a44f338f900d0083f9d2a'] = 'Prijs voor sudemi-kopers: %s';
+$_MODULE['<{sudemi}prestashop>sudemi_b22f933cb8963028a4276645c15f6ebe'] = 'Komt bij de prijs van het artikel als een koper op sudemi deze tekst typt, zonder btw zoals de productprijs (bijvoorbeeld 20.00 voor een naam om te bedrukken). Je eigen kassa rekent dit niet: PrestaShop kent geen prijs voor een personalisatieveld. Leeg of 0: gratis.';

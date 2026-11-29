@@ -14,7 +14,7 @@ if (!defined('_PS_VERSION_')) {
     exit;
 }
 
-define('SUDEMI_VERSION', '1.4.9');
+define('SUDEMI_VERSION', '1.4.10');
 
 require_once __DIR__ . '/classes/SudemiLogger.php';
 require_once __DIR__ . '/classes/SudemiKeys.php';
@@ -24,6 +24,7 @@ require_once __DIR__ . '/classes/SudemiQueue.php';
 require_once __DIR__ . '/classes/SudemiShipping.php';
 require_once __DIR__ . '/classes/SudemiShippingRules.php';
 require_once __DIR__ . '/classes/SudemiWithdrawal.php';
+require_once __DIR__ . '/classes/SudemiCustomizationPrice.php';
 require_once __DIR__ . '/classes/SudemiCurrency.php';
 require_once __DIR__ . '/classes/SudemiVariants.php';
 require_once __DIR__ . '/classes/SudemiProductData.php';
@@ -101,6 +102,7 @@ class Sudemi extends Module
             && $this->registerHook('actionObjectCarrierUpdateAfter')
             && SudemiWithdrawal::installTable()
             && SudemiWithdrawal::installReturnableTable()
+            && SudemiCustomizationPrice::installTable()
             && $this->registerWithdrawalHooks()
             && $this->registerOrderPageHooks()
             && $this->registerCombinationHooks()
@@ -259,6 +261,7 @@ class Sudemi extends Module
             && $this->registerHook('actionObjectCarrierUpdateAfter')
             && $this->registerWithdrawalHooks()
             && SudemiWithdrawal::installReturnableTable()
+            && SudemiCustomizationPrice::installTable()
             && $this->registerOrderPageHooks()
             && $this->registerCombinationHooks()
             && $this->registerSpecificPriceHooks()
@@ -387,6 +390,7 @@ class Sudemi extends Module
         SudemiPairing::forget();
         SudemiOrders::uninstallTable();
         SudemiWithdrawal::uninstallTable();
+        SudemiCustomizationPrice::uninstallTable();
         SudemiClaims::uninstallTable();
         SudemiOrders::forgetSchema();
         SudemiLogger::clear();
@@ -458,6 +462,42 @@ class Sudemi extends Module
             'required' => false,
             'translation_domain' => false,
         ]);
+        // 1.4.10: "Price for sudemi buyers" under each text customization field (a name to print).
+        // PrestaShop has no price for a customization; this one is charged to buyers on sudemi only.
+        if (!empty($params['id'])) {
+            $this->addCustomizationPriceFields($tab, (int) $params['id']);
+        }
+    }
+
+    /**
+     * One "Price for sudemi buyers" input per text customization field of the product, next to
+     * the returns setting. Entered without tax, like the product's price; empty or 0 is free.
+     */
+    private function addCustomizationPriceFields($tab, $productId)
+    {
+        $languageId = (int) $this->context->language->id;
+        $product = new Product($productId, false, $languageId);
+        if (!Validate::isLoadedObject($product)) {
+            return;
+        }
+        $prices = SudemiCustomizationPrice::forProduct($productId);
+        foreach (SudemiSync::customizationFields($product, $languageId) as $field) {
+            if ((int) $field['type'] !== SudemiVariants::FIELD_TEXT) {
+                continue;
+            }
+            $id = (int) $field['id_customization_field'];
+            $name = trim((string) $field['name']) !== '' ? trim((string) $field['name']) : '#' . $id;
+            $tab->add(SudemiCustomizationPrice::FIELD_PREFIX . $id, Symfony\Component\Form\Extension\Core\Type\TextType::class, [
+                'label' => sprintf($this->l('Price for sudemi buyers: %s'), $name),
+                'help' => $this->l('Added to the item price when a buyer on sudemi types this text, without tax like the product price (for example 20.00 for a name to print). Your own checkout does not charge it: PrestaShop has no price for a customization field. Empty or 0: free.'),
+                // Text, not a number field: shown as "20.00" (never rounded to fewer decimals than
+                // stored), read back with a comma or a point (SudemiCustomizationPrice::sanitize).
+                'data' => isset($prices[$id]) ? SudemiCustomizationPrice::display($prices[$id]) : '',
+                'attr' => ['placeholder' => '0.00', 'inputmode' => 'decimal'],
+                'required' => false,
+                'translation_domain' => false,
+            ]);
+        }
     }
 
     /**
@@ -476,6 +516,13 @@ class Sudemi extends Module
                 if (array_key_exists(SudemiWithdrawal::FIELD_RETURNABLE, $tab)) {
                     $changed = SudemiWithdrawal::setReturnable($productId, !empty($tab[SudemiWithdrawal::FIELD_RETURNABLE])) || $changed;
                 }
+                // "Price for sudemi buyers" of each text customization field (1.4.10), same tab.
+                foreach ($tab as $key => $value) {
+                    if (is_string($key) && strpos($key, SudemiCustomizationPrice::FIELD_PREFIX) === 0) {
+                        $fieldId = (int) substr($key, strlen(SudemiCustomizationPrice::FIELD_PREFIX));
+                        $changed = SudemiCustomizationPrice::set($productId, $fieldId, $value) || $changed;
+                    }
+                }
                 if ($changed) {
                     SudemiSync::request();
                 }
@@ -489,6 +536,7 @@ class Sudemi extends Module
     {
         if (!empty($params['id_product'])) {
             SudemiWithdrawal::forget((int) $params['id_product']);
+            SudemiCustomizationPrice::forget((int) $params['id_product']);
             // Its listings stay on sudemi until a full sync's commit removes them.
             SudemiSync::noteRemoval();
         }

@@ -481,3 +481,5 @@ $_MODULE['<{sudemi}prestashop>sudemi_428c47a7256f6ca3ef9c5f16cf3006c4'] = 'Zurü
 $_MODULE['<{sudemi}prestashop>sudemi_88f8a9f1ad144bd6d1a20a2bb2492cf3'] = 'Zurückgehalten: offene Kartenanfechtung (Rückbuchung)';
 $_MODULE['<{sudemi}prestashop>sudemi_e9f248bf09626334df9e31b71b08c4a1'] = 'Zurückgehalten: offene Stornierungsanfrage';
 $_MODULE['<{sudemi}prestashop>sudemi_a701ec545dd62356b9327059734d9320'] = 'Zurückgehalten: offene Rückgabeanfrage';
+$_MODULE['<{sudemi}prestashop>sudemi_d02c5803f18a44f338f900d0083f9d2a'] = 'Preis für sudemi-Käufer: %s';
+$_MODULE['<{sudemi}prestashop>sudemi_b22f933cb8963028a4276645c15f6ebe'] = 'Wird zum Preis des Artikels addiert, wenn ein Käufer auf sudemi diesen Text eingibt, ohne Steuer wie der Produktpreis (zum Beispiel 20.00 für einen Namen zum Aufdrucken). Die Kasse Ihres eigenen Shops berechnet ihn nicht: PrestaShop kennt keinen Preis für ein Anpassungsfeld. Leer oder 0: kostenlos.';

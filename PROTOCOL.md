@@ -20,6 +20,12 @@ aboveLast?: none|highest}], "issues": [...]}`, which replaces every rule sent be
 cost. What cannot be copied exactly is reported shop-wide as `shipping_rule_approximated` or
 `shipping_rate_calculated` with `details.countries` (section "Reporting problems: issues").
 
+Since 1.4.10 every product carries `parentTitle`, the shop's own name of the product (for a
+combination the product's name without the options, which `title` adds), and a text
+customization field's `personalisation` entry carries `priceMinor` from the module's "Price for
+sudemi buyers" (entered without tax, sent with the product's tax as buyers see prices; 0 when none
+is set). An older core ignores `parentTitle`.
+
 Building a plugin for another shop system? This plugin and its siblings are reference
 implementations:
 

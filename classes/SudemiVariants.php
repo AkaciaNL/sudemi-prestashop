@@ -8,12 +8,14 @@
  * of the groups, so "T-shirt - XL, Red, Cotton" reads the same on every sync.
  *
  * A text customization field ("Name to print") is what sudemi asks the buyer to type. PrestaShop
- * has no price for a customization, so a shop that charges for it adds an attribute group with
- * the same name as the field ("Name to print: No / Yes", the Yes value with a price impact). Then
- * the first value of that group (No) asks for no text, and every other value (Yes) asks for it,
- * required. Without such a group the field is asked on every combination as the shop set it
- * (required or not). A required file upload cannot be asked through sudemi, so such a product is
- * not listed.
+ * has no price for a customization. Since 1.4.10 the module's own "Price for sudemi buyers" on
+ * the product page sets one per text field (SudemiCustomizationPrice); it goes as the field's
+ * priceMinor, which sudemi adds to the line price when the buyer types the text. A shop may also
+ * add an attribute group with the same name as the field ("Name to print: No / Yes", the Yes
+ * value with a price impact). Then the first value of that group (No) asks for no text, and
+ * every other value (Yes) asks for it, required. Without such a group the field is asked on
+ * every combination as the shop set it (required or not). A required file upload cannot be asked
+ * through sudemi, so such a product is not listed.
  *
  * Pure, so it can be tested without PrestaShop.
  *
@@ -97,8 +99,9 @@ class SudemiVariants
      * @param array $fields rows of Product::getCustomizationFields() (id_customization_field, type, required, name)
      * @param array $sortedRows the combination's attribute rows (empty for a product without combinations)
      * @param array $groups id_attribute_group => ['name' => ..., 'public_name' => ..., 'first' => id of its first value on this product]
+     * @param array $prices id_customization_field => price in minor units with tax (SudemiCustomizationPrice::minorPrices); absent: free
      */
-    public static function personalisation(array $fields, array $sortedRows, array $groups)
+    public static function personalisation(array $fields, array $sortedRows, array $groups, array $prices = [])
     {
         $out = [];
         foreach ($fields as $field) {
@@ -127,7 +130,7 @@ class SudemiVariants
                 'label' => $label !== '' ? $label : 'Text',
                 'required' => $required,
                 'maxLength' => self::SUDEMI_MAX,
-                'priceMinor' => 0,
+                'priceMinor' => isset($prices[(int) $field['id_customization_field']]) ? max(0, (int) $prices[(int) $field['id_customization_field']]) : 0,
             ];
         }
 
