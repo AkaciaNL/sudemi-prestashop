@@ -18,6 +18,8 @@
 - After the update the module asks for one full catalogue sync, so every product is sent again
   with its name. Nothing to do.
 
+## 1.4.9
+
 - **Product descriptions keep their paragraphs, lists and headings.** The module sends the
   product's description as the rich-text editor's HTML instead of as text with every tag removed,
   so buyers see its paragraphs, bullet lists and headings. sudemi keeps only simple formatting
