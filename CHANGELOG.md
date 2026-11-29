@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.4.11
+
+- **A held catalogue sync says where to release it.** When sudemi holds back a catalogue sync
+  because it would remove many of your listed products at once, the module's log no longer tells
+  you to contact sudemi support. It now says where to confirm it yourself: on sudemi.com, seller
+  portal > Selling > Shops & connections > Held catalogue updates. There you remove those
+  products from sudemi, or keep them if they were removed from your shop by mistake.
+
 ## 1.4.10
 
 - **A price for the text a buyer types.** PrestaShop has no price on a customization field, so

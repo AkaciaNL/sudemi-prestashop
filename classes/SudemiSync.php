@@ -308,12 +308,14 @@ class SudemiSync
         self::clearState();
         if (isset($committed['body']['status']) && $committed['body']['status'] === 'held') {
             // sudemi does not apply a commit that would delist a large share of the live
-            // catalogue. Nothing was changed, so this is not a completed sync.
+            // catalogue. Nothing was changed, so this is not a completed sync. The shop owner
+            // confirms or discards it on the sudemi seller portal (Held catalogue updates).
             $body = $committed['body'];
             SudemiLogger::warn('The catalogue sync is on hold: it would remove '
                 . (isset($body['would_delist']) ? (int) $body['would_delist'] : 0) . ' of '
                 . (isset($body['live_products']) ? (int) $body['live_products'] : 0)
-                . ' listed products from sudemi, so nothing was changed. If those products really were removed from this shop, contact sudemi support (support@sudemi.com).');
+                . ' listed products from sudemi, so nothing was changed. If those products really were removed from this shop, '
+                . 'confirm it on sudemi.com: seller portal > Selling > Shops & connections > Held catalogue updates.');
 
             return 'held';
         }

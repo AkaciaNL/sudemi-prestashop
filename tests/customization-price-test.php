@@ -142,7 +142,7 @@ check( 'the 1.4.10 upgrade creates the table and asks for a full sync (parentTit
 	false !== strpos( $upgrade, 'function upgrade_module_1_4_10(' ) && false !== strpos( $upgrade, 'SudemiCustomizationPrice::installTable()' )
 	&& false !== strpos( $upgrade, 'SudemiSync::request();' ) );
 $changelog = (string) file_get_contents( $root . '/CHANGELOG.md' );
-check( 'CHANGELOG.md starts with 1.4.10', 1 === preg_match( '/^# Changelog\s+## 1\.4\.10\n/', $changelog ) );
+check( 'CHANGELOG.md has the 1.4.10 entry', 1 === preg_match( '/^## 1\.4\.10\n/m', $changelog ) );
 
 // ---- the demo T-shirt -------------------------------------------------------------------------
 $demo = (string) file_get_contents( $root . '/tests/demo/tshirt.php' );
