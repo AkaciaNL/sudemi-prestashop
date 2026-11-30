@@ -237,6 +237,8 @@ class SudemiSync
         SudemiWithdrawal::installReturnableTable();
         // The "Price for sudemi buyers" table (1.4.10), likewise.
         SudemiCustomizationPrice::installTable();
+        // The "Longest text for sudemi buyers" table (1.4.12), likewise.
+        SudemiCustomizationLength::installTable();
         self::pushShop();
         self::pushCategories();
 
@@ -802,6 +804,8 @@ class SudemiSync
         $groups = self::attributeGroups($languageId, $rows);
         $fields = self::customizationFields($product, $languageId);
         $fieldPrices = self::fieldPrices($productId, $fields);
+        // "Longest text for sudemi buyers" of each text field (1.4.12); none set: 200.
+        $fieldLengths = SudemiCustomizationLength::forProduct($productId);
         $link = Context::getContext()->link;
         // Photos the shop assigned to each combination (the ones its storefront shows for it).
         $combinationImages = $product->getCombinationImages($languageId);
@@ -848,7 +852,7 @@ class SudemiSync
             $item['specs'] = array_merge(array_map(function ($a) {
                 return ['name' => $a['name'], 'values' => [$a['value']]];
             }, $variant), $base['specs']);
-            $item['personalisation'] = SudemiVariants::personalisation($fields, $attributes, $groups, $fieldPrices);
+            $item['personalisation'] = SudemiVariants::personalisation($fields, $attributes, $groups, $fieldPrices, $fieldLengths);
             if ($item['personalisation'] === null) {
                 // More required texts than sudemi can ask: not sellable here (see SudemiVariants).
                 SudemiIssues::add($item['externalId'], SudemiIssues::TOO_MANY_REQUIRED_TEXTS, 'error', 'customization', 'Not listed: more than ' . SudemiVariants::MAX_FIELDS . ' required texts for the buyer to type.');
@@ -1006,7 +1010,8 @@ class SudemiSync
         }));
         $groups = self::attributeGroups($languageId, $all);
 
-        return SudemiVariants::personalisation($fields, SudemiVariants::sorted($rows, $groups), $groups);
+        return SudemiVariants::personalisation($fields, SudemiVariants::sorted($rows, $groups), $groups, [],
+            SudemiCustomizationLength::forProduct((int) $productId));
     }
 
     private static function pushShop()
@@ -1119,7 +1124,8 @@ class SudemiSync
             'itemGroupId' => null,
             'variantAttributes' => [],
             // A text the buyer types: the product's text customization fields (SudemiVariants).
-            'personalisation' => SudemiVariants::personalisation($fields, [], [], self::fieldPrices($productId, $fields)),
+            'personalisation' => SudemiVariants::personalisation($fields, [], [], self::fieldPrices($productId, $fields),
+                SudemiCustomizationLength::forProduct($productId)),
             // The smallest quantity the shop sells in one order (PrestaShop's minimum quantity).
             'minQuantity' => max(1, (int) $product->minimal_quantity),
             'weightGrams' => SudemiShippingRules::toGrams((float) $product->weight, Configuration::get('PS_WEIGHT_UNIT')),

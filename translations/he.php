@@ -483,3 +483,5 @@ $_MODULE['<{sudemi}prestashop>sudemi_e9f248bf09626334df9e31b71b08c4a1'] = 'מע�
 $_MODULE['<{sudemi}prestashop>sudemi_a701ec545dd62356b9327059734d9320'] = 'מעוכב: בקשת החזרה פתוחה';
 $_MODULE['<{sudemi}prestashop>sudemi_d02c5803f18a44f338f900d0083f9d2a'] = 'מחיר לקוני sudemi: %s';
 $_MODULE['<{sudemi}prestashop>sudemi_b22f933cb8963028a4276645c15f6ebe'] = 'מתווסף למחיר הפריט כשקונה ב-sudemi מקליד את הטקסט, ללא מס כמו מחיר המוצר (למשל 20.00 על שם להדפסה). הקופה של החנות שלכם אינה גובה אותו: ל-PrestaShop אין מחיר לשדה התאמה אישית. ריק או 0: חינם.';
+$_MODULE['<{sudemi}prestashop>sudemi_efb64ca0cf0696e438e2a854e6a15fd2'] = 'הטקסט הארוך ביותר לקוני sudemi: %s';
+$_MODULE['<{sudemi}prestashop>sudemi_5c5826fdadb3bc633a00ccb1881cfbdd'] = 'מספר התווים המרבי שקונה ב-sudemi רשאי להקליד כאן, מ-1 עד 200 (למשל 20 לשם להדפסה). sudemi דוחה טקסט ארוך יותר לפני שהקונה משלם. ריק: 200.';

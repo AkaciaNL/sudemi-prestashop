@@ -483,3 +483,5 @@ $_MODULE['<{sudemi}prestashop>sudemi_e9f248bf09626334df9e31b71b08c4a1'] = 'Vastg
 $_MODULE['<{sudemi}prestashop>sudemi_a701ec545dd62356b9327059734d9320'] = 'Vastgehouden: openstaand retourverzoek';
 $_MODULE['<{sudemi}prestashop>sudemi_d02c5803f18a44f338f900d0083f9d2a'] = 'Prijs voor sudemi-kopers: %s';
 $_MODULE['<{sudemi}prestashop>sudemi_b22f933cb8963028a4276645c15f6ebe'] = 'Komt bij de prijs van het artikel als een koper op sudemi deze tekst typt, zonder btw zoals de productprijs (bijvoorbeeld 20.00 voor een naam om te bedrukken). Je eigen kassa rekent dit niet: PrestaShop kent geen prijs voor een personalisatieveld. Leeg of 0: gratis.';
+$_MODULE['<{sudemi}prestashop>sudemi_efb64ca0cf0696e438e2a854e6a15fd2'] = 'Langste tekst voor sudemi-kopers: %s';
+$_MODULE['<{sudemi}prestashop>sudemi_5c5826fdadb3bc633a00ccb1881cfbdd'] = 'Het maximale aantal tekens dat een koper op sudemi hier mag typen, van 1 tot 200 (bijvoorbeeld 20 voor een naam om te bedrukken). sudemi weigert een langere tekst voordat de koper betaalt. Leeg: 200.';

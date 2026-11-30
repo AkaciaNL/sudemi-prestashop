@@ -483,3 +483,5 @@ $_MODULE['<{sudemi}prestashop>sudemi_e9f248bf09626334df9e31b71b08c4a1'] = 'مع�
 $_MODULE['<{sudemi}prestashop>sudemi_a701ec545dd62356b9327059734d9320'] = 'معلّق: طلب إرجاع مفتوح';
 $_MODULE['<{sudemi}prestashop>sudemi_d02c5803f18a44f338f900d0083f9d2a'] = 'السعر لمشتري sudemi: %s';
 $_MODULE['<{sudemi}prestashop>sudemi_b22f933cb8963028a4276645c15f6ebe'] = 'يُضاف إلى سعر المنتج عندما يكتب مشترٍ على sudemi هذا النص، دون ضريبة مثل سعر المنتج (مثلًا 20.00 لاسم يُطبع). لا يحتسبه الدفع في متجرك: لا يوجد في PrestaShop سعر لحقل التخصيص. فارغ أو 0: مجاني.';
+$_MODULE['<{sudemi}prestashop>sudemi_efb64ca0cf0696e438e2a854e6a15fd2'] = 'أطول نص لمشتري sudemi: %s';
+$_MODULE['<{sudemi}prestashop>sudemi_5c5826fdadb3bc633a00ccb1881cfbdd'] = 'أكبر عدد من الأحرف يمكن لمشترٍ على sudemi كتابته هنا، من 1 إلى 200 (مثلاً 20 لاسم يُطبع). يرفض sudemi النص الأطول قبل أن يدفع المشتري. فارغ: 200.';

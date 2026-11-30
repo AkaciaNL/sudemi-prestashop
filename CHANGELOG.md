@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.4.12
+
+- **The longest text a buyer may type.** PrestaShop has no length limit on a customization
+  field, so sudemi let buyers type up to 200 characters in every text field. The product page now
+  has a **Longest text for sudemi buyers** under Options for every text customization field,
+  next to its price: 1 to 200 characters (for example 20 for a name to print). sudemi refuses a
+  longer text before the buyer pays. Empty keeps 200, as before, so nothing changes until you set
+  one. The texts are in all twelve languages.
+
 ## 1.4.11
 
 - **A held catalogue sync says where to release it.** When sudemi holds back a catalogue sync

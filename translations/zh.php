@@ -483,3 +483,5 @@ $_MODULE['<{sudemi}prestashop>sudemi_e9f248bf09626334df9e31b71b08c4a1'] = '暂�
 $_MODULE['<{sudemi}prestashop>sudemi_a701ec545dd62356b9327059734d9320'] = '暂缓：退货申请未处理';
 $_MODULE['<{sudemi}prestashop>sudemi_d02c5803f18a44f338f900d0083f9d2a'] = 'sudemi 买家价格：%s';
 $_MODULE['<{sudemi}prestashop>sudemi_b22f933cb8963028a4276645c15f6ebe'] = '当 sudemi 上的买家输入此文字时加到商品价格上，与商品价格一样不含税（例如印名字收 20.00）。您自己商店的结账不收此费用：PrestaShop 的定制字段没有价格。留空或 0：免费。';
+$_MODULE['<{sudemi}prestashop>sudemi_efb64ca0cf0696e438e2a854e6a15fd2'] = 'sudemi 买家最长文本：%s';
+$_MODULE['<{sudemi}prestashop>sudemi_5c5826fdadb3bc633a00ccb1881cfbdd'] = 'sudemi 买家在此最多可输入的字符数，1 到 200（例如印名字填 20）。买家付款前，sudemi 会拒绝更长的文本。留空：200。';

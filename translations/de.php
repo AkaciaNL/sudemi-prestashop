@@ -483,3 +483,5 @@ $_MODULE['<{sudemi}prestashop>sudemi_e9f248bf09626334df9e31b71b08c4a1'] = 'Zurü
 $_MODULE['<{sudemi}prestashop>sudemi_a701ec545dd62356b9327059734d9320'] = 'Zurückgehalten: offene Rückgabeanfrage';
 $_MODULE['<{sudemi}prestashop>sudemi_d02c5803f18a44f338f900d0083f9d2a'] = 'Preis für sudemi-Käufer: %s';
 $_MODULE['<{sudemi}prestashop>sudemi_b22f933cb8963028a4276645c15f6ebe'] = 'Wird zum Preis des Artikels addiert, wenn ein Käufer auf sudemi diesen Text eingibt, ohne Steuer wie der Produktpreis (zum Beispiel 20.00 für einen Namen zum Aufdrucken). Die Kasse Ihres eigenen Shops berechnet ihn nicht: PrestaShop kennt keinen Preis für ein Anpassungsfeld. Leer oder 0: kostenlos.';
+$_MODULE['<{sudemi}prestashop>sudemi_efb64ca0cf0696e438e2a854e6a15fd2'] = 'Längster Text für sudemi-Käufer: %s';
+$_MODULE['<{sudemi}prestashop>sudemi_5c5826fdadb3bc633a00ccb1881cfbdd'] = 'Die meisten Zeichen, die ein Käufer auf sudemi hier eingeben darf, von 1 bis 200 (zum Beispiel 20 für einen aufzudruckenden Namen). sudemi lehnt einen längeren Text ab, bevor der Käufer bezahlt. Leer: 200.';

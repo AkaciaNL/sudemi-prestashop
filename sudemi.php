@@ -14,7 +14,7 @@ if (!defined('_PS_VERSION_')) {
     exit;
 }
 
-define('SUDEMI_VERSION', '1.4.11');
+define('SUDEMI_VERSION', '1.4.12');
 
 require_once __DIR__ . '/classes/SudemiLogger.php';
 require_once __DIR__ . '/classes/SudemiKeys.php';
@@ -25,6 +25,7 @@ require_once __DIR__ . '/classes/SudemiShipping.php';
 require_once __DIR__ . '/classes/SudemiShippingRules.php';
 require_once __DIR__ . '/classes/SudemiWithdrawal.php';
 require_once __DIR__ . '/classes/SudemiCustomizationPrice.php';
+require_once __DIR__ . '/classes/SudemiCustomizationLength.php';
 require_once __DIR__ . '/classes/SudemiCurrency.php';
 require_once __DIR__ . '/classes/SudemiVariants.php';
 require_once __DIR__ . '/classes/SudemiProductData.php';
@@ -103,6 +104,7 @@ class Sudemi extends Module
             && SudemiWithdrawal::installTable()
             && SudemiWithdrawal::installReturnableTable()
             && SudemiCustomizationPrice::installTable()
+            && SudemiCustomizationLength::installTable()
             && $this->registerWithdrawalHooks()
             && $this->registerOrderPageHooks()
             && $this->registerCombinationHooks()
@@ -262,6 +264,7 @@ class Sudemi extends Module
             && $this->registerWithdrawalHooks()
             && SudemiWithdrawal::installReturnableTable()
             && SudemiCustomizationPrice::installTable()
+            && SudemiCustomizationLength::installTable()
             && $this->registerOrderPageHooks()
             && $this->registerCombinationHooks()
             && $this->registerSpecificPriceHooks()
@@ -391,6 +394,7 @@ class Sudemi extends Module
         SudemiOrders::uninstallTable();
         SudemiWithdrawal::uninstallTable();
         SudemiCustomizationPrice::uninstallTable();
+        SudemiCustomizationLength::uninstallTable();
         SudemiClaims::uninstallTable();
         SudemiOrders::forgetSchema();
         SudemiLogger::clear();
@@ -481,6 +485,7 @@ class Sudemi extends Module
             return;
         }
         $prices = SudemiCustomizationPrice::forProduct($productId);
+        $lengths = SudemiCustomizationLength::forProduct($productId);
         foreach (SudemiSync::customizationFields($product, $languageId) as $field) {
             if ((int) $field['type'] !== SudemiVariants::FIELD_TEXT) {
                 continue;
@@ -494,6 +499,15 @@ class Sudemi extends Module
                 // stored), read back with a comma or a point (SudemiCustomizationPrice::sanitize).
                 'data' => isset($prices[$id]) ? SudemiCustomizationPrice::display($prices[$id]) : '',
                 'attr' => ['placeholder' => '0.00', 'inputmode' => 'decimal'],
+                'required' => false,
+                'translation_domain' => false,
+            ]);
+            // 1.4.12: the longest text a buyer on sudemi may type here (PrestaShop has no limit).
+            $tab->add(SudemiCustomizationLength::FIELD_PREFIX . $id, Symfony\Component\Form\Extension\Core\Type\TextType::class, [
+                'label' => sprintf($this->l('Longest text for sudemi buyers: %s'), $name),
+                'help' => $this->l('The most characters a buyer on sudemi may type here, from 1 to 200 (for example 20 for a name to print). sudemi refuses a longer text before the buyer pays. Empty: 200.'),
+                'data' => isset($lengths[$id]) ? (string) $lengths[$id] : '',
+                'attr' => ['placeholder' => (string) SudemiCustomizationLength::MAX, 'inputmode' => 'numeric'],
                 'required' => false,
                 'translation_domain' => false,
             ]);
@@ -522,6 +536,11 @@ class Sudemi extends Module
                         $fieldId = (int) substr($key, strlen(SudemiCustomizationPrice::FIELD_PREFIX));
                         $changed = SudemiCustomizationPrice::set($productId, $fieldId, $value) || $changed;
                     }
+                    // "Longest text for sudemi buyers" (1.4.12), same tab.
+                    if (is_string($key) && strpos($key, SudemiCustomizationLength::FIELD_PREFIX) === 0) {
+                        $fieldId = (int) substr($key, strlen(SudemiCustomizationLength::FIELD_PREFIX));
+                        $changed = SudemiCustomizationLength::set($productId, $fieldId, $value) || $changed;
+                    }
                 }
                 if ($changed) {
                     SudemiSync::request();
@@ -537,6 +556,7 @@ class Sudemi extends Module
         if (!empty($params['id_product'])) {
             SudemiWithdrawal::forget((int) $params['id_product']);
             SudemiCustomizationPrice::forget((int) $params['id_product']);
+            SudemiCustomizationLength::forget((int) $params['id_product']);
             // Its listings stay on sudemi until a full sync's commit removes them.
             SudemiSync::noteRemoval();
         }

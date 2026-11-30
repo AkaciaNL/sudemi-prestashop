@@ -483,3 +483,5 @@ $_MODULE['<{sudemi}prestashop>sudemi_e9f248bf09626334df9e31b71b08c4a1'] = 'Bekle
 $_MODULE['<{sudemi}prestashop>sudemi_a701ec545dd62356b9327059734d9320'] = 'Bekletiliyor: açık iade talebi';
 $_MODULE['<{sudemi}prestashop>sudemi_d02c5803f18a44f338f900d0083f9d2a'] = 'sudemi alıcıları için fiyat: %s';
 $_MODULE['<{sudemi}prestashop>sudemi_b22f933cb8963028a4276645c15f6ebe'] = 'sudemi\'deki bir alıcı bu metni yazdığında ürünün fiyatına eklenir, ürün fiyatı gibi vergisiz (örneğin baskı için bir isim için 20.00). Kendi ödeme sayfanız bunu almaz: PrestaShop\'ta kişiselleştirme alanının fiyatı yoktur. Boş veya 0: ücretsiz.';
+$_MODULE['<{sudemi}prestashop>sudemi_efb64ca0cf0696e438e2a854e6a15fd2'] = 'sudemi alıcıları için en uzun metin: %s';
+$_MODULE['<{sudemi}prestashop>sudemi_5c5826fdadb3bc633a00ccb1881cfbdd'] = 'sudemi\'deki bir alıcının buraya yazabileceği en fazla karakter sayısı, 1 ile 200 arası (örneğin basılacak bir isim için 20). sudemi daha uzun bir metni alıcı ödeme yapmadan önce reddeder. Boş: 200.';

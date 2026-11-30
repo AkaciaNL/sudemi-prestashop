@@ -100,8 +100,9 @@ class SudemiVariants
      * @param array $sortedRows the combination's attribute rows (empty for a product without combinations)
      * @param array $groups id_attribute_group => ['name' => ..., 'public_name' => ..., 'first' => id of its first value on this product]
      * @param array $prices id_customization_field => price in minor units with tax (SudemiCustomizationPrice::minorPrices); absent: free
+     * @param array $lengths id_customization_field => longest text (SudemiCustomizationLength, 1.4.12); absent: 200
      */
-    public static function personalisation(array $fields, array $sortedRows, array $groups, array $prices = [])
+    public static function personalisation(array $fields, array $sortedRows, array $groups, array $prices = [], array $lengths = [])
     {
         $out = [];
         foreach ($fields as $field) {
@@ -129,7 +130,7 @@ class SudemiVariants
                 'key' => 'c' . (int) $field['id_customization_field'],
                 'label' => $label !== '' ? $label : 'Text',
                 'required' => $required,
-                'maxLength' => self::SUDEMI_MAX,
+                'maxLength' => SudemiCustomizationLength::forField($lengths, (int) $field['id_customization_field']),
                 'priceMinor' => isset($prices[(int) $field['id_customization_field']]) ? max(0, (int) $prices[(int) $field['id_customization_field']]) : 0,
             ];
         }

@@ -7,7 +7,8 @@
  *   Material       Lycra +0, Cotton +10.00
  *   Base price     19.95 (no tax rule, so the price is what the buyer pays), so White / Lycra is
  *                  19.95 and Green / Cotton is 34.95.
- *   Name to print  a text customization field, optional, +20.00 for sudemi buyers
+ *   Name to print  a text customization field, optional, +20.00 for sudemi buyers, at most 20
+ *                  characters (module 1.4.12 "Longest text for sudemi buyers"; 200 before)
  *
  * PrestaShop has no price for a customization: the +20.00 is the sudemi module's own "Price for
  * sudemi buyers" of the field (1.4.10, the module's sudemi_customization_price table, shown on
@@ -50,6 +51,7 @@ $languages = Language::getLanguages(false);
 $attributeClass = class_exists('ProductAttribute') ? 'ProductAttribute' : 'Attribute';
 $base = 19.95;
 $namePrice = 20.00;
+$nameLength = 20;
 $axes = [
     'Size' => ['S' => 0, 'M' => 0, 'L' => 0, 'XL' => 0, 'XXL' => 0],
     'Colour' => ['White' => 0, 'Black' => 2, 'Red' => 3, 'Navy' => 4, 'Green' => 5],
@@ -173,6 +175,18 @@ if ((string) Db::getInstance()->getValue("SELECT table_name FROM information_sch
     fwrite(STDERR, "The sudemi module has no sudemi_customization_price table (older than 1.4.10): the name to print is free on sudemi.\n");
 }
 
+// At most 20 characters for sudemi buyers: the module's "Longest text for sudemi buyers" (1.4.12).
+// PrestaShop itself has no limit; without the table (older module) sudemi takes 200.
+$fieldLength = null;
+$lengthTable = _DB_PREFIX_ . 'sudemi_customization_length';
+if ((string) Db::getInstance()->getValue("SELECT table_name FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = '" . pSQL($lengthTable) . "'") !== '') {
+    Db::getInstance()->execute('REPLACE INTO `' . $lengthTable . '` (id_customization_field, id_product, max_length, date_modified)'
+        . ' VALUES (' . $fid . ', ' . $pid . ', ' . (int) $nameLength . ', NOW())');
+    $fieldLength = $nameLength;
+} else {
+    fwrite(STDERR, "The sudemi module has no sudemi_customization_length table (older than 1.4.12): sudemi takes up to 200 characters.\n");
+}
+
 // Existing combinations by their choice. A combination of the old demo with "Name to print: No"
 // loses that value and stays (same id, same sudemi listing); one with "Yes" goes.
 $keyOf = [];
@@ -250,4 +264,4 @@ if ($oldGroup && !Db::getInstance()->getValue('SELECT 1 FROM ' . _DB_PREFIX_ . '
     (new AttributeGroup($oldGroup))->delete();
 }
 
-echo json_encode(['product' => $pid, 'field' => $fid, 'fieldPrice' => $fieldPrice, 'count' => count($out), 'combinations' => $out]);
+echo json_encode(['product' => $pid, 'field' => $fid, 'fieldPrice' => $fieldPrice, 'fieldLength' => $fieldLength, 'count' => count($out), 'combinations' => $out]);

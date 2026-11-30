@@ -483,3 +483,5 @@ $_MODULE['<{sudemi}prestashop>sudemi_e9f248bf09626334df9e31b71b08c4a1'] = 'In so
 $_MODULE['<{sudemi}prestashop>sudemi_a701ec545dd62356b9327059734d9320'] = 'In sospeso: richiesta di reso aperta';
 $_MODULE['<{sudemi}prestashop>sudemi_d02c5803f18a44f338f900d0083f9d2a'] = 'Prezzo per gli acquirenti sudemi: %s';
 $_MODULE['<{sudemi}prestashop>sudemi_b22f933cb8963028a4276645c15f6ebe'] = 'Si aggiunge al prezzo dell\'articolo quando un acquirente su sudemi scrive questo testo, senza tasse come il prezzo del prodotto (ad esempio 20.00 per un nome da stampare). La cassa del tuo negozio non lo addebita: PrestaShop non ha un prezzo per un campo di personalizzazione. Vuoto o 0: gratuito.';
+$_MODULE['<{sudemi}prestashop>sudemi_efb64ca0cf0696e438e2a854e6a15fd2'] = 'Testo più lungo per gli acquirenti sudemi: %s';
+$_MODULE['<{sudemi}prestashop>sudemi_5c5826fdadb3bc633a00ccb1881cfbdd'] = 'Il numero massimo di caratteri che un acquirente su sudemi può digitare qui, da 1 a 200 (per esempio 20 per un nome da stampare). sudemi rifiuta un testo più lungo prima che l’acquirente paghi. Vuoto: 200.';

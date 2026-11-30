@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 define( '_PS_VERSION_', 'test' );
 
+require __DIR__ . '/../classes/SudemiCustomizationLength.php';
 require __DIR__ . '/../classes/SudemiVariants.php';
 
 $failures = 0;

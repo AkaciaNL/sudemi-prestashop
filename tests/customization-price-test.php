@@ -16,6 +16,7 @@ declare(strict_types=1);
 
 define( '_PS_VERSION_', 'test' );
 
+require __DIR__ . '/../classes/SudemiCustomizationLength.php';
 require __DIR__ . '/../classes/SudemiVariants.php';
 require __DIR__ . '/../classes/SudemiCurrency.php';
 require __DIR__ . '/../classes/SudemiCustomizationPrice.php';
@@ -105,8 +106,8 @@ check( 'every product payload carries parentTitle = the product\'s name, like ti
 	false !== strpos( $sync, "'title' => (string) \$product->name," ) && false !== strpos( $sync, "'parentTitle' => (string) \$product->name," ) );
 check( 'combinations take their title and parentTitle from variantTitles()', false !== strpos( $sync, '$item = array_merge($item, self::variantTitles($base, $variant));' ) );
 check( 'both the product and its combinations send the field prices',
-	false !== strpos( $sync, 'SudemiVariants::personalisation($fields, [], [], self::fieldPrices($productId, $fields))' )
-	&& false !== strpos( $sync, 'SudemiVariants::personalisation($fields, $attributes, $groups, $fieldPrices)' ) );
+	false !== strpos( $sync, 'SudemiVariants::personalisation($fields, [], [], self::fieldPrices($productId, $fields),' )
+	&& false !== strpos( $sync, 'SudemiVariants::personalisation($fields, $attributes, $groups, $fieldPrices, $fieldLengths)' ) );
 check( 'the tax is the product\'s rule as getPriceStatic applies it (none when taxes are off)',
 	false !== strpos( $sync, 'Tax::excludeTaxeOption()' ) && false !== strpos( $sync, 'Tax::getProductTaxRate((int) $productId)' ) );
 

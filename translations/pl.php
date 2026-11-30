@@ -483,3 +483,5 @@ $_MODULE['<{sudemi}prestashop>sudemi_e9f248bf09626334df9e31b71b08c4a1'] = 'Wstrz
 $_MODULE['<{sudemi}prestashop>sudemi_a701ec545dd62356b9327059734d9320'] = 'Wstrzymana: otwarty wniosek o zwrot';
 $_MODULE['<{sudemi}prestashop>sudemi_d02c5803f18a44f338f900d0083f9d2a'] = 'Cena dla kupujących w sudemi: %s';
 $_MODULE['<{sudemi}prestashop>sudemi_b22f933cb8963028a4276645c15f6ebe'] = 'Doliczana do ceny artykułu, gdy kupujący w sudemi wpisze ten tekst, bez podatku jak cena produktu (na przykład 20.00 za imię do nadruku). Kasa Twojego sklepu jej nie pobiera: PrestaShop nie ma ceny dla pola personalizacji. Puste lub 0: bezpłatnie.';
+$_MODULE['<{sudemi}prestashop>sudemi_efb64ca0cf0696e438e2a854e6a15fd2'] = 'Najdłuższy tekst dla kupujących w sudemi: %s';
+$_MODULE['<{sudemi}prestashop>sudemi_5c5826fdadb3bc633a00ccb1881cfbdd'] = 'Największa liczba znaków, jaką kupujący w sudemi może tu wpisać, od 1 do 200 (na przykład 20 dla imienia do nadruku). sudemi odrzuca dłuższy tekst, zanim kupujący zapłaci. Puste: 200.';
