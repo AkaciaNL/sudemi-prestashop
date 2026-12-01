@@ -33,11 +33,12 @@ check( 'a custom state flagged shipped reports shipped', 'shipped' === Sudemi::o
 check( 'Processing in progress (delivery slip, not shipped) reports nothing', null === Sudemi::orderEvent( 3, false, 5 ) );
 check( 'Payment accepted reports nothing', null === Sudemi::orderEvent( 2, false, 5 ) );
 check( 'no Delivered state configured: never delivered', 'shipped' === Sudemi::orderEvent( 0, true, 0 ) );
-check( 'the module version is 1.4.12', '1.4.12' === SUDEMI_VERSION );
-check( 'CHANGELOG.md starts with 1.4.12', 1 === preg_match( '/^# Changelog\s+## 1\.4\.12\n/', (string) file_get_contents( __DIR__ . '/../CHANGELOG.md' ) ) );
+check( 'the module version is 1.4.13', '1.4.13' === SUDEMI_VERSION );
+check( 'CHANGELOG.md starts with 1.4.13', 1 === preg_match( '/^# Changelog\s+## 1\.4\.13\n/', (string) file_get_contents( __DIR__ . '/../CHANGELOG.md' ) ) );
 // 1.4.11: a held catalogue sync sends the shop owner to the seller portal, not to support.
+// 1.4.13: in the words of tests/held-sync-test.php (the products are temporarily unavailable).
 $syncSource = (string) file_get_contents( __DIR__ . '/../classes/SudemiSync.php' );
-check( 'held sync: points to Selling > Shops & connections > Held catalogue updates', false !== strpos( $syncSource, "'confirm it on sudemi.com: seller portal > Selling > Shops & connections > Held catalogue updates.'" ) );
+check( 'held sync: points to Selling > Shops & connections > Held catalogue updates', false !== strpos( SudemiText::EN['held_body'], 'Selling > Shops & connections > Held catalogue updates' ) && false !== strpos( $syncSource, "SudemiText::EN['held_log']" ) );
 check( 'held sync: no longer sends the owner to support', false === strpos( $syncSource, 'removed from this shop, contact sudemi support' ) );
 
 echo $failures ? "\n$failures check(s) failed\n" : "\nall checks passed\n";

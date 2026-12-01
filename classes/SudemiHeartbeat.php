@@ -133,6 +133,11 @@ class SudemiHeartbeat
         // so the stored copy is replaced, and cleared when the key is missing.
         SudemiRequests::store(isset($body['open_requests']) ? $body['open_requests'] : []);
 
+        // A held catalogue sync waiting for the shop owner's decision in the seller portal (its
+        // products are temporarily unavailable on sudemi meanwhile): on every beat while it is
+        // undecided, absent once decided, so the back-office notice clears itself (1.4.13).
+        SudemiHeldSync::store(isset($body['held_sync']) ? $body['held_sync'] : null);
+
         // Orders whose buyers are waiting on an answer from this shop. Before the full sync
         // below, because each one is money held on someone's card against a deadline, while a
         // catalogue disagreement costs nothing by waiting another five minutes.
@@ -307,6 +312,7 @@ class SudemiHeartbeat
         Configuration::deleteByName(self::CONF_CHANGES);
         SudemiRequests::forget();
         SudemiChanges::forget();
+        SudemiHeldSync::forget();
     }
 
     /**

@@ -110,6 +110,7 @@ require __DIR__ . '/../classes/SudemiClient.php';
 require __DIR__ . '/../classes/SudemiHeartbeat.php';
 require __DIR__ . '/../classes/SudemiRequests.php';
 require __DIR__ . '/../classes/SudemiChanges.php';
+require __DIR__ . '/../classes/SudemiHeldSync.php';
 
 Configuration::$values = array(
 	'SUDEMI_INSTALL_ID' => 'inst-1',
@@ -207,6 +208,21 @@ check( 'heartbeat: a failed beat keeps the stored requests', 1 === count( Sudemi
 answer_with( 200, array( 'catalogue_listed' => true ) );
 SudemiHeartbeat::run();
 check( 'heartbeat: a 200 beat without open_requests clears them', array() === SudemiRequests::all() );
+
+// ---- a held catalogue sync rides on the beat (1.4.13): shown while carried, gone when absent ----
+answer_with( 200, array( 'catalogue_listed' => true, 'held_sync' => array( 'sync_id' => '5a1b2c3d-1111-4222-8333-944455556666',
+	'held_since' => '2026-11-30T10:00:00Z', 'removed_products' => 18, 'listed_products' => 60, 'unavailable_items' => 21,
+	'unavailable_now' => true, 'examples' => array( 'Blue mug', 'Red mug' ) ) ) );
+SudemiHeartbeat::run();
+$held = SudemiHeldSync::current();
+check( 'heartbeat: held_sync is stored for the back-office notice', is_array( $held ) && 18 === $held['removed_products']
+	&& 60 === $held['listed_products'] && array( 'Blue mug', 'Red mug' ) === $held['examples'] );
+answer_with( 500, array() );
+SudemiHeartbeat::run();
+check( 'heartbeat: a failed beat keeps the held notice', null !== SudemiHeldSync::current() );
+answer_with( 200, array( 'catalogue_listed' => true ) );
+SudemiHeartbeat::run();
+check( 'heartbeat: a 200 beat without held_sync clears the notice (decided in the seller portal)', null === SudemiHeldSync::current() );
 
 // ---- the module page's wording, in all twelve languages ----
 $sources = array(

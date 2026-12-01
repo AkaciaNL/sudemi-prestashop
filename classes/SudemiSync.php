@@ -309,15 +309,20 @@ class SudemiSync
         }
         self::clearState();
         if (isset($committed['body']['status']) && $committed['body']['status'] === 'held') {
-            // sudemi does not apply a commit that would delist a large share of the live
-            // catalogue. Nothing was changed, so this is not a completed sync. The shop owner
-            // confirms or discards it on the sudemi seller portal (Held catalogue updates).
-            $body = $committed['body'];
-            SudemiLogger::warn('The catalogue sync is on hold: it would remove '
-                . (isset($body['would_delist']) ? (int) $body['would_delist'] : 0) . ' of '
-                . (isset($body['live_products']) ? (int) $body['live_products'] : 0)
-                . ' listed products from sudemi, so nothing was changed. If those products really were removed from this shop, '
-                . 'confirm it on sudemi.com: seller portal > Selling > Shops & connections > Held catalogue updates.');
+            // The sync left out a large share of the listed products. Since sudemi's change of
+            // 2026-11-30 those products are off sale at once ("temporarily unavailable") until the
+            // shop owner removes or keeps them in the sudemi seller portal (Held catalogue
+            // updates); new products and changes from this sync are already live. Not a
+            // completed sync: the removal is not final yet. Shown on every back-office page
+            // (SudemiHeldSync) until the heartbeat no longer carries the hold.
+            SudemiHeldSync::storeFromCommit($committed['body']);
+            $held = SudemiHeldSync::current();
+            SudemiLogger::warn(sprintf(
+                SudemiText::forShop(SudemiText::EN['held_log']),
+                $held ? (int) $held['removed_products'] : 0,
+                $held ? (int) $held['listed_products'] : 0,
+                SudemiHeldSync::portalUrl(SudemiClient::apiBase())
+            ));
 
             return 'held';
         }

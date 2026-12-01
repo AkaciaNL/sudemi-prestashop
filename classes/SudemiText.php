@@ -232,6 +232,12 @@ class SudemiText
         'wait_line' => '%1$s (%2$s): answer by %3$s',
         'wait_note' => 'An order not answered by then is released: the buyer is charged nothing and the order is cancelled.',
         'wait_answer' => 'Answer now',
+        // a held catalogue sync (1.4.13): on top of every back-office page and in the module log
+        'held_title' => '%1$d of %2$d products are temporarily unavailable on sudemi',
+        'held_body' => 'Your last catalogue sync left them out, so buyers cannot find or buy them on sudemi for now. Decide in the sudemi seller portal, under Selling > Shops & connections > Held catalogue updates: "Remove these products" if they are really gone from your shop, or "Keep my products" to put them back on sale.',
+        'held_examples' => 'For example:',
+        'held_open' => 'Open the seller portal',
+        'held_log' => 'Catalogue sync on hold: %1$d of %2$d listed products were left out and are temporarily unavailable on sudemi until you remove or keep them in the sudemi seller portal: %3$s',
         'auto_saved' => 'Saved.',
         'save' => 'Save',
         'links_title' => 'Manage on sudemi',

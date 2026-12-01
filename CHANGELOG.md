@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.4.13
+
+- **Left-out products are temporarily unavailable, and the back office says so.** sudemi changed
+  how it handles a catalogue sync that leaves out many of your listed products at once (more
+  than a fifth of them, and at least 5): those products are no longer kept on sale while you
+  decide. They are temporarily unavailable on sudemi (buyers cannot find or buy them) until you
+  decide in the sudemi seller portal, under Selling > Shops & connections > Held catalogue
+  updates: **Remove these products** if they really are gone from your shop, or **Keep my
+  products** to put them back on sale. New products and changes from the same sync are live at
+  once.
+- A warning on top of every back-office page and on the module page now says how many products
+  are temporarily unavailable on sudemi, names up to 10 of them and links to the seller portal.
+  It goes away by itself once you have decided. The module log says the same instead of
+  "nothing was changed". The texts are in all twelve languages.
+
 ## 1.4.12
 
 - **The longest text a buyer may type.** PrestaShop has no length limit on a customization

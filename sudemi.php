@@ -14,7 +14,7 @@ if (!defined('_PS_VERSION_')) {
     exit;
 }
 
-define('SUDEMI_VERSION', '1.4.12');
+define('SUDEMI_VERSION', '1.4.13');
 
 require_once __DIR__ . '/classes/SudemiLogger.php';
 require_once __DIR__ . '/classes/SudemiKeys.php';
@@ -36,6 +36,7 @@ require_once __DIR__ . '/classes/SudemiOrders.php';
 require_once __DIR__ . '/classes/SudemiHeartbeat.php';
 require_once __DIR__ . '/classes/SudemiSupport.php';
 require_once __DIR__ . '/classes/SudemiRequests.php';
+require_once __DIR__ . '/classes/SudemiHeldSync.php';
 require_once __DIR__ . '/classes/SudemiManage.php';
 require_once __DIR__ . '/classes/SudemiChanges.php';
 require_once __DIR__ . '/classes/SudemiText.php';
@@ -835,9 +836,13 @@ class Sudemi extends Module
      */
     public function hookDisplayDashboardTop($params)
     {
+        // A held catalogue sync (1.4.13): its products are temporarily unavailable on sudemi
+        // until the shop owner decides in the seller portal; shown until the heartbeat no longer
+        // carries it.
+        $held = $this->heldSyncNotice();
         $waiting = SudemiClient::isConnected() ? SudemiOrders::waiting() : [];
         if (empty($waiting)) {
-            return '';
+            return $held;
         }
         $e = function ($text) {
             return htmlspecialchars((string) $text, ENT_QUOTES, 'UTF-8');
@@ -853,8 +858,23 @@ class Sudemi extends Module
         }
         $link = $this->context->link->getAdminLink('AdminSudemiOrders') . '&status=AWAITING_SELLER';
 
-        return $html . '</ul><p>' . $e(SudemiText::get($this, 'wait_note'))
+        return $held . $html . '</ul><p>' . $e(SudemiText::get($this, 'wait_note'))
             . ' <a class="btn btn-primary" href="' . $e($link) . '">' . $e(SudemiText::get($this, 'wait_answer')) . '</a></p></div>';
+    }
+
+    /**
+     * The held catalogue sync warning (escaped), once per page: the module page shows it too, and
+     * this hook is on top of every back-office page. Empty when there is no hold.
+     */
+    public function heldSyncNotice()
+    {
+        if (!SudemiClient::isConnected()) {
+            return '';
+        }
+
+        return SudemiHeldSync::notice(SudemiHeldSync::current(), function ($key) {
+            return SudemiText::get($this, $key);
+        }, SudemiHeldSync::portalUrl(SudemiClient::apiBase()));
     }
 
     public function hookActionAdminControllerSetMedia()
@@ -934,6 +954,7 @@ class Sudemi extends Module
                 SudemiHeartbeat::forget();
                 SudemiQueue::forget();
                 SudemiIssues::forgetQueue();
+                SudemiHeldSync::forget();
                 Configuration::deleteByName(SudemiOrders::CONF_WAITING);
                 SudemiSync::forget();
                 Configuration::deleteByName(SudemiClient::CONF_INSTALL_ID);
@@ -1577,7 +1598,8 @@ class Sudemi extends Module
 
         $pages = new SudemiAdminPages($this, $this->context);
         $this->context->smarty->assign([
-            'sudemi_output' => $output,
+            // A held catalogue sync (1.4.13) first: those products are off sale until it is decided.
+            'sudemi_output' => $this->heldSyncNotice() . $output,
             'sudemi_hdr' => $pages->header(SudemiAdminPages::SETTINGS),
             'sudemi_messages' => [],
             'sudemi_history_error' => $this->l('Could not reach sudemi to load the order history just now. Nothing is wrong with the orders themselves; try again shortly.'),
